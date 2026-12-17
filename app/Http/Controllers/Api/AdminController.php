@@ -5,15 +5,43 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class AdminController extends Controller
 {
-
     public function getPenghuni()
     {
+        $penghuni = User::where('role', 'penghuni')->get()->map(function ($user) {
+            $status = 'BELUM_LUNAS';
 
-        $penghuni = User::where('role', 'penghuni')->get();
+            try {
+                // Prioritaskan tagihan yang sudah 'lunas' jika ada, jika tidak ambil tagihan terbaru
+                $tagihanLunas = DB::table('tagihans')
+                    ->where('user_id', $user->id)
+                    ->whereRaw("LOWER(status) = 'lunas'")
+                    ->orderByDesc('id')
+                    ->first();
+
+                if ($tagihanLunas) {
+                    $status = $tagihanLunas->status;
+                } else {
+                    $tagihanTerbaru = DB::table('tagihans')
+                        ->where('user_id', $user->id)
+                        ->orderByDesc('id')
+                        ->first();
+
+                    if ($tagihanTerbaru && !empty($tagihanTerbaru->status)) {
+                        $status = $tagihanTerbaru->status;
+                    }
+                }
+            } catch (\Throwable $e) {
+                $status = 'BELUM_LUNAS';
+            }
+
+            $user->status_pembayaran = $status;
+            return $user;
+        });
 
         return response()->json([
             'status'  => true,
@@ -24,7 +52,6 @@ class AdminController extends Controller
 
     public function tambahPenghuni(Request $request)
     {
-
         $request->validate([
             'nama_lengkap' => 'required|string',
             'username'     => 'required|string|unique:users,username',
