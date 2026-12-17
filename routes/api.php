@@ -30,18 +30,14 @@ Route::get('/user', function (Request $request) {
 Route::post('/login', [AuthController::class, 'login']);
 Route::post('/admin/tambah-penghuni', [AdminController::class, 'tambahPenghuni']);
 
-
 Route::get('/menu-kantin', [MenuKantinController::class, 'index']);
 Route::post('/menu-kantin', [MenuKantinController::class, 'store']);
 Route::post('/menu-kantin/{id}', [MenuKantinController::class, 'update']);
 Route::delete('/menu-kantin/{id}', [MenuKantinController::class, 'destroy']);
-
-
 Route::get('/pesanan-kantin', [PesananKantinController::class, 'index']);
 Route::post('/pesanan-kantin', [PesananKantinController::class, 'store']);
 Route::post('/pesanan-kantin/checkout', [PesananKantinController::class, 'checkout']);
 Route::put('/pesanan-kantin/{id}/status', [PesananKantinController::class, 'updateStatus']);
-
 Route::get('/peraturan-kos', [PeraturanKosController::class, 'index']);
 
 Route::middleware('auth:sanctum')->group(function () {
